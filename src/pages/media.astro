@@ -6,7 +6,6 @@ import Layout from "../layouts/Layout.astro";
     <main>
         <div id="mediagallery" class="section section-media">
             <a name="media" class="media-anchor"></a>
-            <div class="background section-bkg"></div>
             <div class="center-wrapper">
                 <div class="title-wrapper">
                     <h1>Media</h1>
@@ -634,7 +633,14 @@ import Layout from "../layouts/Layout.astro";
             </div>
         </div>
 
-        <div class="lightbox-container" id="media-lightbox" aria-hidden="true">
+        <div
+            class="lightbox-container"
+            id="media-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Media viewer"
+            aria-hidden="true"
+        >
             <div class="backdrop" data-lightbox-close></div>
             <div class="inner-wrapper">
                 <button
@@ -645,7 +651,16 @@ import Layout from "../layouts/Layout.astro";
                 >
                     &times;
                 </button>
-                <div class="lightbox-content" id="media-lightbox-content"></div>
+                <div class="lightbox-dialog">
+                    <div
+                        class="lightbox-content"
+                        id="media-lightbox-content"
+                    ></div>
+                    <p
+                        class="lightbox-caption"
+                        id="media-lightbox-caption"
+                    ></p>
+                </div>
             </div>
         </div>
     </main>
@@ -704,38 +719,67 @@ import Layout from "../layouts/Layout.astro";
         renderMedia();
     });
 
+    const lightboxClose = lightbox?.querySelector<HTMLButtonElement>(
+        ".lightbox-close",
+    );
+    const lightboxCaption = document.getElementById("media-lightbox-caption");
+    let lastFocused: HTMLElement | null = null;
+
+    function showLightbox(html: string, title: string) {
+        if (!lightbox || !lightboxContent) return;
+        lastFocused = document.activeElement as HTMLElement | null;
+        lightboxContent.innerHTML = html;
+        if (lightboxCaption) lightboxCaption.textContent = title;
+        lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        lightboxClose?.focus();
+    }
+
     function closeLightbox() {
         if (!lightbox || !lightboxContent) return;
         lightbox.classList.remove("is-open");
         lightbox.setAttribute("aria-hidden", "true");
         lightboxContent.innerHTML = "";
+        if (lightboxCaption) lightboxCaption.textContent = "";
         document.body.style.overflow = "";
+        lastFocused?.focus();
     }
 
     function openImage(url: string, title: string) {
-        if (!lightbox || !lightboxContent) return;
-        lightboxContent.innerHTML = `<img src="${url}" alt="${title.replace(/"/g, "&quot;")}" class="lightbox-image" />`;
-        lightbox.classList.add("is-open");
-        lightbox.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
+        const safeUrl = url.replace(/"/g, "&quot;");
+        const safeTitle = title.replace(/"/g, "&quot;");
+        showLightbox(
+            `<img src="${safeUrl}" alt="${safeTitle}" class="lightbox-image" />`,
+            title,
+        );
     }
 
     function openVideo(id: string, title: string) {
-        if (!lightbox || !lightboxContent) return;
         const src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-        lightboxContent.innerHTML = `<div class="video-embed"><iframe src="${src}" title="${title.replace(/"/g, "&quot;")}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
-        lightbox.classList.add("is-open");
-        lightbox.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
+        const safeTitle = title.replace(/"/g, "&quot;");
+        showLightbox(
+            `<div class="video-embed"><iframe src="${src}" title="${safeTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`,
+            title,
+        );
     }
 
     thumbnails.forEach((item) => {
-        item.addEventListener("click", () => {
+        item.setAttribute("tabindex", "0");
+        item.setAttribute("role", "button");
+        const open = () => {
             const title = item.querySelector("h3")?.textContent || "";
             const yt = item.getAttribute("data-ytlightbox");
             const img = item.getAttribute("data-imglightbox");
             if (yt) openVideo(yt, title);
             else if (img) openImage(img, title);
+        };
+        item.addEventListener("click", open);
+        item.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                open();
+            }
         });
     });
 
@@ -755,31 +799,12 @@ import Layout from "../layouts/Layout.astro";
     .section-media {
         position: relative;
         padding: 5rem;
-        background-color: #02162e;
-    }
-
-    .section-media .background {
-        display: block;
-        width: 100%;
-        height: 100%;
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: cover;
-        position: absolute;
-        top: 0;
-        left: 0;
-        pointer-events: none;
-    }
-
-    .section-media .background.section-bkg {
-        /*background-position: top center;
-        background-image: url("/img/uploads-2015-09-bg-media.jpg");
-
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: cover;
-        scale: 1.1;
-        z-index: -1;*/
+        background: radial-gradient(
+                circle at 50% 0%,
+                #0d3550 0%,
+                #02162e 55%
+            )
+            #02162e;
     }
 
     .section-media .title-wrapper {
@@ -838,121 +863,165 @@ import Layout from "../layouts/Layout.astro";
 
     .section-media .media-wrapper {
         max-width: 1140px;
-        margin-left: auto;
-        margin-right: auto;
-        height: auto;
-        opacity: 1;
-        margin-bottom: 8rem;
-        display: flex;
-        flex-wrap: wrap;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem;
     }
 
     .section-media .media-wrapper .thumbnail {
-        width: 25%;
-        float: none;
-        padding-left: 0.9375rem;
-        padding-right: 0.9375rem;
-        margin-bottom: 1.5rem;
-        cursor: pointer;
-        transition: transform 0.3s;
         position: relative;
+        cursor: pointer;
+        border-radius: 12px;
+        transition: transform 0.25s ease;
+    }
+
+    .section-media .media-wrapper .thumbnail:hover,
+    .section-media .media-wrapper .thumbnail:focus-visible {
+        transform: translateY(-4px);
+        outline: none;
     }
 
     .section-media
         .media-wrapper
         .thumbnail:hover
         .content-container
+        .background,
+    .section-media
+        .media-wrapper
+        .thumbnail:focus-visible
+        .content-container
         .background {
-        transform: scale(1.2);
+        transform: scale(1.08);
     }
 
     .section-media .media-wrapper .thumbnail .content-container {
         position: relative;
-        max-height: 135px;
+        aspect-ratio: 16 / 9;
         overflow: hidden;
-        box-shadow: 0 0 10px #000;
+        border: 1px solid rgba(33, 243, 233, 0.2);
+        background: #060c16;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .section-media .media-wrapper .thumbnail .background {
-        transition: transform 0.3s;
+    .section-media
+        .media-wrapper
+        .thumbnail:hover
+        .content-container,
+    .section-media
+        .media-wrapper
+        .thumbnail:focus-visible
+        .content-container {
+        border-color: rgba(33, 243, 233, 0.7);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .section-media .media-wrapper .thumbnail .content-container .background {
+        position: absolute;
+        inset: 0;
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        transition: transform 0.35s ease;
     }
 
     .section-media .media-wrapper .thumbnail img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
         opacity: 0;
         pointer-events: none;
-        display: block;
-        width: 100%;
-        height: auto;
     }
 
     .section-media .media-wrapper .thumbnail .overlay {
-        width: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
         position: absolute;
-        bottom: 0;
+        inset: auto 0 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 2.5rem 0.8rem 0.8rem;
+        background: linear-gradient(
+            to top,
+            rgba(6, 12, 22, 0.92) 0%,
+            rgba(6, 12, 22, 0.5) 55%,
+            rgba(6, 12, 22, 0) 100%
+        );
         text-align: center;
     }
 
     .section-media .media-wrapper .thumbnail .overlay h3 {
         font-size: 1.3rem;
-        font-family: Roboto, sans-serif;
-        line-height: 1.4rem;
+        font-family: Oswald, sans-serif;
+        font-weight: 400;
+        line-height: 1.3;
+        letter-spacing: 0.03em;
         color: #fff;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
         margin: 0;
-        padding: 0.6rem 0.4rem;
+        padding: 0;
     }
 
-    .section-media .media-wrapper .video:after {
+    .section-media .media-wrapper .video::after {
         content: "";
-        background: url("/img/play-button.png") center / contain no-repeat;
-        width: 106px;
-        height: 106px;
-        display: block;
         position: absolute;
         z-index: 9;
+        top: 50%;
         left: 50%;
-        margin-left: -53px;
+        width: 100px;
+        height: 100px;
+        transform: translate(-50%, -50%);
+
+        background: url("/img/play-button.png") center / 46% no-repeat;
         pointer-events: none;
-        transform: scale(0.65);
-        top: 0;
-        bottom: 0;
-        margin-top: auto;
-        margin-bottom: auto;
+        transition: transform 0.25s ease, background-color border-radius 0.25s ease;
+    }
+
+    .section-media .media-wrapper .video:hover::after,
+    .section-media .media-wrapper .video:focus-visible::after {
+        transform: translate(-50%, -50%) scale(1);
+        background-color: #21b8c4;
+        border-radius: 100%;
     }
 
     .section-media .read-more-wrapper {
         text-align: center;
-        margin-bottom: 3rem;
+        margin-top: 3.5rem;
+        margin-bottom: 1rem;
     }
 
     .section-media .read-more-wrapper .button.ghost-button {
         display: inline-block;
-        padding: 1rem 2rem;
+        padding: 1rem 2.8rem;
         background-color: transparent;
         box-shadow: none;
-        font-family: Roboto, sans-serif;
+        font-family: Oswald, sans-serif;
         font-size: 1.6rem;
         font-weight: 700;
+        font-style: italic;
+        letter-spacing: 0.08em;
         color: #fff;
         text-transform: uppercase;
-        transition: all 0.3s;
-        border: 0;
+        border: 2px solid rgba(33, 243, 233, 0.65);
+        border-radius: 999px;
+        transition: background-color 0.25s ease, color 0.25s ease,
+            border-color 0.25s ease;
     }
 
     .section-media .read-more-wrapper .button.ghost-button:hover {
-        background-color: #fff;
-        color: #017f8c;
+        background-color: #017f8c;
+        border-color: #21f3e9;
+        color: #fff;
         text-decoration: none;
     }
 
     .lightbox-container {
         display: none;
         position: fixed;
-        width: 100%;
-        height: 100%;
+        inset: 0;
         z-index: 10000;
-        left: 0;
-        top: 0;
+        padding: 9rem 2rem 2rem;
     }
 
     .lightbox-container.is-open {
@@ -960,75 +1029,114 @@ import Layout from "../layouts/Layout.astro";
     }
 
     .lightbox-container .backdrop {
-        display: block;
         position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-        background-color: rgba(0, 0, 0, 0.95);
+        inset: 0;
+        background: rgba(2, 10, 20, 0.92);
     }
 
     .lightbox-container .inner-wrapper {
-        display: flex;
         position: relative;
-        width: 100%;
-        height: 100%;
+        z-index: 1;
+        display: flex;
         align-items: center;
         justify-content: center;
-        padding: 2rem;
-        z-index: 1;
+        width: 100%;
+        height: 100%;
         pointer-events: none;
-        margin-top: 78px;
     }
 
-    .lightbox-content {
+    .lightbox-dialog {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
         width: min(100%, 1100px);
+        max-height: 100%;
+        padding: 1rem;
         pointer-events: auto;
     }
 
-
-    
-
-    .lightbox-image {
-        display: block;
+    .lightbox-content {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         width: 100%;
+    }
+
+    /* Los elementos internos se inyectan por JS, por eso se usan :global */
+    :global(.lightbox-image) {
+        display: block;
+        max-width: 100%;
+        max-height: min(70vh, 760px);
+        width: auto;
+        height: auto;
         object-fit: contain;
     }
 
-
-    .video-embed {
+    :global(.video-embed) {
         position: relative;
-        width: 100%;
-        padding-top: 56.25%;
+        width: 80%;
+        aspect-ratio: 16 / 9;
         background: #000;
+        overflow: hidden;
     }
 
-    .video-embed iframe {
+    :global(.video-embed iframe) {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
+        border: 0;
+    }
+
+    .lightbox-caption {
+        color: #dceef2;
+        font-family: Oswald, sans-serif;
+        font-size: 1.6rem;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        text-align: center;
+        text-transform: uppercase;
+        margin: 0;
+        padding: 0 0.5rem 0.4rem;
+    }
+
+    .lightbox-caption:empty {
+        display: none;
     }
 
     .lightbox-close {
         position: absolute;
-        top: 1rem;
-        right: 1.5rem;
+        top: 0;
+        right: 0;
         z-index: 2;
-        background: transparent;
-        border: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: rgba(6, 12, 22, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
         color: #fff;
-        font-size: 4rem;
+        font-size: 3rem;
         line-height: 1;
         cursor: pointer;
         pointer-events: auto;
+        transition: background-color 0.2s ease, border-color 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-close:focus-visible {
+        background: #017f8c;
+        border-color: #21f3e9;
+        transform: rotate(90deg);
+        outline: none;
     }
 
     @media screen and (min-width: 40em) and (max-width: 63.9375em) {
-        .section-media .media-wrapper .thumbnail {
-            width: 50%;
+        .section-media .media-wrapper {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
@@ -1041,12 +1149,13 @@ import Layout from "../layouts/Layout.astro";
             margin: 0 0.5rem;
         }
 
-        .section-media .media-wrapper .thumbnail {
-            width: 100%;
+        .section-media .media-wrapper {
+            grid-template-columns: 1fr;
+            gap: 1rem;
         }
 
         .section-media .read-more-wrapper .button.ghost-button:hover {
-            background-color: transparent;
+            background-color: #017f8c;
             color: #fff;
         }
 
@@ -1054,6 +1163,14 @@ import Layout from "../layouts/Layout.astro";
             background-color: #fff;
             color: #017f8c;
             text-decoration: none;
+        }
+
+        .lightbox-container {
+            padding: 8.5rem 0.75rem 1rem;
+        }
+
+        .lightbox-dialog {
+            padding: 0.5rem;
         }
     }
 </style>
