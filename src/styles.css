@@ -3327,10 +3327,6 @@ article.news-card.featured .title-wrapper h3 {
   max-width: 880px;
   margin: 3rem auto 0;
   padding: 2.5rem;
-  background: #fff;
-  border: 1px solid #e2e8ea;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px rgba(6, 12, 22, .08);
 }
 
 .downloadwrapper .download-subtitle {
