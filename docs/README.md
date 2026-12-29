@@ -104,6 +104,8 @@ Corrections and other focused improvements are welcome. Please do not submit
 copyrighted assets unless you have the rights to share them, and keep the
 fan-project disclaimer intact.
 
+You can join my Discord server if you’d like to contribute ideas or talk about the project: https://discord.gg/Ed7EudXuYY
+
 ---
 
 ## License and trademarks
