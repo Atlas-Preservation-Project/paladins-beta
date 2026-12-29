@@ -1,0 +1,87 @@
+---
+import Layout from "../layouts/Layout.astro";
+import "../styles/2015-page.css";
+import body from "../content/2015-body.html?raw";
+---
+
+<Layout
+    title="Paladins (2015) | Paladins: Champions of the Realm"
+    description="Paladins 2015 beta landing page recreation."
+>
+    <div class="p2015">
+        <Fragment set:html={body} />
+    </div>
+</Layout>
+
+<script>
+    // 2015 page interactions (minimal, no original jQuery plugins)
+    const root = document.querySelector<HTMLElement>(".p2015");
+    if (root) {
+        // FAQ accordion
+        const faqQuestions = Array.from(root.querySelectorAll<HTMLAnchorElement>(".faq-question"));
+        // original had accopen class on links; hide answers except none by default? original showed via CSS/JS.
+        root.querySelectorAll<HTMLElement>(".faq-single-item p").forEach((p, i) => {
+            p.style.display = i === 0 ? "block" : "none";
+        });
+        faqQuestions.forEach((q) => {
+            q.addEventListener("click", (e) => {
+                e.preventDefault();
+                const item = q.closest(".faq-single-item");
+                const p = item?.querySelector<HTMLElement>("p");
+                if (!p) return;
+                const open = p.style.display !== "none";
+                root.querySelectorAll<HTMLElement>(".faq-single-item p").forEach((el) => (el.style.display = "none"));
+                p.style.display = open ? "none" : "block";
+            });
+        });
+
+        // Champion selector
+        const champIcons = Array.from(root.querySelectorAll<HTMLElement>(".select-icon[data-name]"));
+        const champPanels = Array.from(root.querySelectorAll<HTMLElement>(".champion-info-container[data-champ]"));
+        const champVideo = root.querySelector<HTMLVideoElement>("video.champion-video");
+
+        function showChampion(name: string, webm?: string, poster?: string) {
+            champPanels.forEach((p) => p.classList.toggle("is-hidden", p.dataset.champ !== name));
+            champIcons.forEach((el) => el.classList.toggle("selected", el.dataset.name === name));
+            if (champVideo && (webm || poster)) {
+                if (poster) champVideo.poster = poster;
+                if (webm) {
+                    champVideo.innerHTML = `<source src="${webm}" type="video/webm">`;
+                    champVideo.load();
+                    champVideo.play().catch(() => {});
+                }
+            }
+        }
+
+        const initial = champIcons.find((el) => el.classList.contains("selected"))?.dataset.name || champPanels[0]?.dataset.champ || "Grohk";
+        const initialIcon = champIcons.find((el) => el.dataset.name === initial);
+        showChampion(initial, initialIcon?.dataset.webm, initialIcon?.dataset.fallback);
+        champIcons.forEach((el) => {
+            el.addEventListener("click", () => {
+                const name = el.dataset.name || "";
+                if (name) showChampion(name, el.dataset.webm, el.dataset.fallback);
+            });
+        });
+
+        // Smooth scroll for in-page anchors (data-smoothscroll-to)
+        root.querySelectorAll<HTMLElement>("[data-smoothscroll-to]").forEach((el) => {
+            el.addEventListener("click", (e) => {
+                const sel = el.getAttribute("data-smoothscroll-to");
+                if (!sel) return;
+                const target = document.querySelector(sel);
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            });
+        });
+
+        // disable broken signup form submit
+        const form = root.querySelector<HTMLFormElement>("form.registerbeta");
+        form?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const msg = form.querySelector<HTMLElement>(".response-text");
+            if (msg) msg.textContent = "Beta sign-ups are no longer available.";
+        });
+    }
+</script>

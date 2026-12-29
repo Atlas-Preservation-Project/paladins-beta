@@ -1,0 +1,122 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import NewsCard from "../../components/NewsCard.astro";
+import { getSortedNews } from "../../lib/news";
+
+const news = await getSortedNews();
+---
+
+<Layout
+    title="News | Paladins: Champions of the Realm"
+    description="Paladins news, patch notes, and announcements."
+>
+    <main class="archive-wrapper">
+        <div class="row cat-title mural-header">
+            <div class="center-wrapper">
+                <div class="row">
+                    <div class="columns small-12">
+                        <h2>News</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="divider bold">&nbsp;</div>
+        </div>
+
+        <div class="blog-roll-wrapper">
+            <div class="blog-previews">
+                <div class="set-of-nine animated">
+                    <div class="row">
+                        {news.map((entry) => <NewsCard entry={entry} height="433px" />)}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</Layout>
+
+<style>
+    /* Styles from referencias/news (custom.min.css) not already in src/styles.css */
+    .archive-wrapper {
+        padding: calc(78px + 2.5rem) 0 2.5rem;
+    }
+
+    .archive-wrapper h1,
+    .archive-wrapper h2,
+    .archive-wrapper h3,
+    .archive-wrapper h4,
+    .archive-wrapper h5,
+    .archive-wrapper h6 {
+        color: #017f8c;
+    }
+
+    .archive-wrapper p,
+    .archive-wrapper ul li {
+        color: #8a8a8a;
+    }
+
+    .archive-wrapper .row {
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .archive-wrapper .center-wrapper {
+        max-width: 1140px;
+    }
+
+    .archive-wrapper :global(.news-card) {
+        width: 25%;
+        float: left;
+        padding-left: 0.9375rem;
+        padding-right: 0.9375rem;
+    }
+
+    .archive-wrapper :global(.news-card:last-child:not(:first-child)) {
+        float: right;
+    }
+
+    /* Minimal styles for classes without rules in the downloaded reference CSS */
+    .cat-title.mural-header {
+        position: relative;
+        text-align: center;
+    }
+
+    .cat-title.mural-header h2 {
+        margin: 0;
+        padding: 2rem 0;
+        font-family: Oswald, sans-serif;
+        font-size: clamp(2.8rem, 5vw, 4.2rem);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #017f8c;
+    }
+
+    .cat-title.mural-header .divider.bold {
+        display: block;
+        height: 3px;
+        background: #017f8c;
+    }
+
+    .blog-roll-wrapper {
+        padding: 1rem 0 3rem;
+    }
+
+    .set-of-nine::after {
+        content: " ";
+        display: table;
+        clear: both;
+    }
+
+    @media screen and (min-width: 0em) and (max-width: 39.9375em) {
+        .archive-wrapper :global(.news-card) {
+            width: 100%;
+            float: left;
+            padding-left: 0.9375rem;
+            padding-right: 0.9375rem;
+        }
+
+        .archive-wrapper :global(.news-card:last-child:not(:first-child)) {
+            float: right;
+        }
+    }
+</style>

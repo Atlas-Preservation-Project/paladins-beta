@@ -1,0 +1,59 @@
+---
+import { categoryHref, type NewsEntry } from "../lib/news";
+
+interface Props {
+  entry: NewsEntry;
+  variant?: "single" | "featured";
+  height?: string;
+  thumbnail?: string;
+}
+
+const { entry, variant = "single", height, thumbnail } = Astro.props;
+const { title, categories, excerpt, image } = entry.data;
+const preview = thumbnail ?? image;
+const href = `/news/${entry.id}/`;
+---
+
+<article
+  class={`news-card ${variant}`}
+  data-mh="article-card"
+  data-post-id={entry.data.postId ? `post-${entry.data.postId}` : undefined}
+  style={height ? `height: ${height};` : undefined}
+>
+  <div class="article-wrapper">
+    <a class="news-wrapper" href={href}>
+      <div class="background" style={`background-image: url('${preview}');`}></div>
+      <img class="news-preview" src={preview} alt="" />
+    </a>
+    {
+      variant === "featured" ? (
+        <div class="title-wrapper">
+          <h5>
+            {categories.map((category, i) => (
+              <>
+                {i > 0 && <span>,</span>}{" "}
+                <a href={categoryHref(category)}>{category}</a>
+              </>
+            ))}
+          </h5>
+          <h3>{title}</h3>
+        </div>
+      ) : (
+        <div class="content-wrapper">
+          <h5>
+            {categories.map((category, i) => (
+              <>
+                {i > 0 && <span>,</span>}{" "}
+                <a href={categoryHref(category)}>{category}</a>
+              </>
+            ))}
+          </h5>
+          <a class="news-title" href={href}>
+            <h4>{title}</h4>
+          </a>
+          {excerpt && <p class="news-excerpt">{excerpt}</p>}
+        </div>
+      )
+    }
+  </div>
+</article>
