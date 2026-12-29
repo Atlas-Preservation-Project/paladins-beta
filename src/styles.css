@@ -3302,6 +3302,10 @@ screen and (min-width: 0em) and (max-width: 39.9375em) {
     display: block !important;
   }
 
+  
+}
+
+@media (width < 795px){
   .primary-nav ul li a {
     display: none;
   }
