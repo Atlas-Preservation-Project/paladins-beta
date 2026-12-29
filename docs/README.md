@@ -95,12 +95,14 @@ See [ASSETS.md](ASSETS.md) for a detailed breakdown of asset provenance, ownersh
 
 ## Contributing
 
-This is primarily a personal preservation project, but corrections and improvements are welcome:
+Help is especially needed to recover the many remaining pages from 2016 through
+early 2018 using the Wayback Machine, particularly news articles. News can be
+added as Markdown files to make the archive easier to maintain. See the
+[contribution guide](../CONTRIBUTING.md) for details.
 
-- Open an issue if you find a page, layout, or asset that does not match the archived original.
-- Pull requests should stay focused and avoid adding unrelated features.
-- Do not submit copyrighted assets unless you have the rights to share them.
-- Please keep the fan-project disclaimer intact.
+Corrections and other focused improvements are welcome. Please do not submit
+copyrighted assets unless you have the rights to share them, and keep the
+fan-project disclaimer intact.
 
 ---
 
