@@ -57,5 +57,5 @@ For other kinds of pages, follow the existing Astro page structure under
 - Do not submit copyrighted assets unless you have the rights to share them.
 - Keep the fan-project disclaimer intact.
 
-See [`docs/ASSETS.md`](docs/ASSETS.md) for asset provenance and third-party
+See [`docs/ASSETS.md`](ASSETS.md) for asset provenance and third-party
 content notices.
