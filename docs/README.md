@@ -98,7 +98,7 @@ See [ASSETS.md](ASSETS.md) for a detailed breakdown of asset provenance, ownersh
 Help is especially needed to recover the many remaining pages from 2016 through
 early 2018 using the Wayback Machine, particularly news articles. News can be
 added as Markdown files to make the archive easier to maintain. See the
-[contribution guide](../CONTRIBUTING.md) for details.
+[contribution guide](CONTRIBUTING.md) for details.
 
 Corrections and other focused improvements are welcome. Please do not submit
 copyrighted assets unless you have the rights to share them, and keep the
