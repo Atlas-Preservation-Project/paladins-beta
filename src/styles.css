@@ -2086,8 +2086,7 @@ article.news-card.featured .title-wrapper h3 {
   position: absolute;
 }
 
-@media
-screen and (min-width: 0em) and (max-width: 39.9375em) {
+@media (width < 850px) {
   .page-home .section-showcase .showcase-wrapper {
     max-height: 400px;
     background-image: url(/img/mobile-splashscreen.png);
